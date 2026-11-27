@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retrospectiva 2026 · PipeLovers</title>
+<style>
+/* =========================================================================
+   RETROSPECTIVA 2026 · PIPELOVERS (protótipo de stories 9:16)
+   -------------------------------------------------------------------------
+   Como editar:
+   1. TEXTOS e NÚMEROS do aluno: bloco DATA no topo do <script> (fim do arquivo).
+   2. CORES: variáveis em :root, logo abaixo (tokens do Design System PipeLovers).
+   3. TEMPO de cada slide: atributo data-dur="7000" (ms) em cada <section>.
+      data-dur="0" = o slide espera o usuário (abertura e card final).
+   Tudo é medido em cqw (1cqw = 1% da largura do celular), então o layout
+   escala igual em qualquer tamanho de tela.
+   ========================================================================= */
+
+/* ---------- Fonte: Poppins (a única da marca) ---------- */
+@font-face{font-family:"Poppins";src:url(assets/fonts/Poppins-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Poppins";src:url(assets/fonts/Poppins-Medium.ttf) format("truetype");font-weight:500;font-display:swap}
+@font-face{font-family:"Poppins";src:url(assets/fonts/Poppins-SemiBold.ttf) format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:"Poppins";src:url(assets/fonts/Poppins-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Poppins";src:url(assets/fonts/Poppins-ExtraBold.ttf) format("truetype");font-weight:800;font-display:swap}
+@font-face{font-family:"Poppins";src:url(assets/fonts/Poppins-Black.ttf) format("truetype");font-weight:900;font-display:swap}
+@font-face{font-family:"Poppins";src:url(assets/fonts/Poppins-ExtraBoldItalic.ttf) format("truetype");font-weight:800;font-style:italic;font-display:swap}
+
+/* ---------- CORES (Design System PipeLovers) ---------- */
+:root{
+  --navy-950:#06152f;   /* fundo mais escuro */
+  --navy-900:#091c4a;   /* navy principal da marca */
+  --navy-800:#0e015f;   /* navy arroxeado do degradê */
+  --blue-700:#0043d0;   /* azul para texto pequeno em fundo claro */
+  --blue-600:#266ef2;   /* azul royal: o único acento */
+  --blue-300:#70a4d5;
+  --blue-100:#bfdbfe;   /* texto secundário sobre navy */
+  --blue-50:#eff6ff;
+  --slate-600:#475569;  /* texto secundário sobre branco */
+  --slate-200:#e2e8f0;
+  --slate-50:#f8fafc;
+  --white:#ffffff;
+  --gradient-navy:linear-gradient(135deg,var(--navy-800) 0%,var(--navy-900) 55%,var(--navy-950) 100%);
+  --gradient-blue:linear-gradient(150deg,#3a7df5 0%,var(--blue-600) 40%,var(--blue-700) 100%);
+  --ease-out:cubic-bezier(.16,1,.3,1);   /* chegada confiante, sem quique */
+  --ease-in-out:cubic-bezier(.65,0,.35,1);
+}
+
+/* ---------- Base ---------- */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Poppins",system-ui,sans-serif;background:var(--navy-950);color:var(--white);
+  display:grid;place-items:center;overflow:hidden;-webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+::selection{background:var(--blue-600);color:var(--white)}
+:focus-visible{outline:2px solid var(--blue-100);outline-offset:3px;border-radius:999px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+strong{font-weight:800}
+
+/* Fundo do desktop, fora do celular */
+.backdrop{position:fixed;inset:0;background:url(assets/img/bg4.jpg) center/cover;opacity:.35;filter:saturate(1.1)}
+.stage{position:relative;display:flex;align-items:center;gap:28px}
+.side-btn{width:48px;height:48px;border-radius:999px;background:rgba(255,255,255,.1);display:grid;place-items:center;transition:background .2s}
+.side-btn:hover{background:rgba(255,255,255,.2)}
+.side-btn .ico{width:18px;height:18px}
+.side-btn.prev .ico{transform:scaleX(-1)}
+.hint{position:fixed;bottom:18px;left:0;right:0;text-align:center;font-size:12px;color:var(--blue-100);opacity:.7}
+
+/* ---------- O "celular" ---------- */
+.phone{
+  position:relative;container-type:inline-size;overflow:hidden;isolation:isolate;
+  height:min(calc(100dvh - 48px),920px);aspect-ratio:9/16;border-radius:28px;
+  background:var(--navy-900);box-shadow:0 30px 80px rgba(0,0,0,.45);
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+@media (max-width:560px){
+  .phone{height:100dvh;width:100vw;aspect-ratio:auto;border-radius:0;box-shadow:none}
+  .side-btn,.hint{display:none}
+}
+
+/* Ícones do DS (PNGs monocromáticos) pintados com qualquer cor via máscara */
+.ico{display:inline-block;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;flex:none}
+
+/* ---------- Topo: barras de progresso + "perfil" ---------- */
+.top{position:absolute;inset:0 0 auto;z-index:20;padding:3.5cqw 4cqw 0;pointer-events:none;transition:color .4s}
+.bars{display:flex;gap:1.2cqw}
+.seg{flex:1;height:.9cqw;min-height:3px;border-radius:9px;background:color-mix(in srgb,currentColor 28%,transparent);overflow:hidden}
+.seg i{display:block;height:100%;background:currentColor;transform:scaleX(0);transform-origin:left}
+.seg.done i{transform:none}
+.seg.run i{animation:fill var(--dur,7000ms) linear forwards}
+@keyframes fill{to{transform:none}}
+.who{display:flex;align-items:center;gap:2.4cqw;margin-top:3.4cqw}
+.avatar{width:8.6cqw;height:8.6cqw;border-radius:50%;background:var(--white);display:grid;place-items:center}
+.avatar img{width:62%}
+.who b{font-size:3.4cqw;font-weight:700;display:block;line-height:1.2}
+.who small{font-size:2.9cqw;opacity:.75;display:block}
+.pause{margin-left:auto;pointer-events:auto;width:9cqw;height:9cqw;display:grid;place-items:center;border-radius:50%}
+.pause svg{width:4.2cqw;height:4.2cqw}
+.phone[data-tone="light"] .top{color:var(--navy-900)}
+.phone[data-tone="light"] .avatar{background:var(--navy-900)}
+
+/* Zonas de toque (esquerda volta, direita avança) */
+.tap{position:absolute;top:0;bottom:0;z-index:10}
+.tap.l{left:0;width:30%}.tap.r{right:0;width:70%}
+
+/* ---------- Slides ---------- */
+.slide{
+  position:absolute;inset:0;padding:27cqw 8cqw 12cqw;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transform:scale(1.03);
+  transition:opacity .35s ease,transform .5s var(--ease-out),visibility 0s .35s;
+}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease,transform .7s var(--ease-out),visibility 0s}
+.slide.light{color:var(--navy-900);background:var(--white)}
+.bg{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center}
+
+/* Tipografia de stories */
+.h{font-size:7.4cqw;font-weight:800;line-height:1.14;letter-spacing:-.02em;text-wrap:balance}
+.h strong{color:var(--blue-600);font-weight:900}
+.dark .h strong,.slide:not(.light) .h strong{color:var(--blue-100)}
+.slide.light .h strong{color:var(--blue-600)}
+.p{font-size:4.6cqw;line-height:1.45;font-weight:400;text-wrap:pretty}
+.slide.light .p{color:var(--slate-600)}
+.slide.light .p strong{color:var(--navy-900)}
+.slide:not(.light) .p{color:var(--blue-100)}
+.slide:not(.light) .p strong{color:var(--white)}
+.mega{font-weight:900;letter-spacing:-.045em;line-height:.9}
+
+/* Linhas que sobem por trás de uma "janela" (revelação por máscara) */
+.ln{display:block;overflow:hidden;padding-bottom:.08em}
+.ln>span{display:block}
+.is-in .ln>span{animation:rise .9s var(--ease-out) both;animation-delay:calc(var(--d,0) * 1ms)}
+@keyframes rise{from{transform:translateY(110%)}}
+.is-in .fade{animation:fadeUp .8s var(--ease-out) both;animation-delay:calc(var(--d,0) * 1ms)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5cqw);filter:blur(8px)}}
+
+/* ========== SLIDE 1 · Abertura ========== */
+.s1 .bg{background-image:url(assets/img/bg3.jpg)}
+.is-in.s1 .bg{animation:drift 14s ease-in-out both}
+@keyframes drift{from{transform:scale(1.18) translate(3%,2%)}to{transform:scale(1.02)}}
+.s1{justify-content:flex-end;padding-bottom:16cqw}
+.heart-wrap{position:absolute;top:30cqw;left:50%;width:64cqw;translate:-50% 0}
+.heart{width:100%;display:block}
+@property --a{syntax:"<angle>";inherits:false;initial-value:360deg}
+.heart{-webkit-mask:conic-gradient(from 160deg,#000 var(--a),transparent 0);mask:conic-gradient(from 160deg,#000 var(--a),transparent 0)}
+.is-in .heart{animation:draw 1.8s var(--ease-in-out) .15s both,float 6s ease-in-out 2s infinite}
+@keyframes draw{from{--a:0deg}}
+@keyframes float{50%{transform:translateY(-2cqw) rotate(-2deg)}}
+.year{position:absolute;top:84cqw;left:0;right:0;text-align:center;font-size:30cqw;font-weight:900;letter-spacing:-.05em;line-height:1;color:transparent;-webkit-text-stroke:.35cqw rgba(255,255,255,.35)}
+.is-in .year{animation:fadeUp 1.2s var(--ease-out) .9s both}
+.s1 .h{font-size:8.6cqw}
+.s1 .p{margin-top:3cqw;font-size:5cqw}
+.cta{
+  pointer-events:auto;position:relative;z-index:12;margin-top:7cqw;align-self:flex-start;
+  display:inline-flex;align-items:center;gap:3cqw;padding:4.2cqw 7cqw;border-radius:999px;
+  background:var(--white);color:var(--navy-900);font-size:4.6cqw;font-weight:700;
+  box-shadow:0 2cqw 6cqw rgba(6,21,47,.35);transition:transform .15s,background .2s;
+}
+.cta:hover{background:var(--blue-50)}
+.cta:active{transform:scale(.97)}
+.cta .ico{width:4cqw;height:4cqw;color:var(--blue-600)}
+.is-in .cta{animation:fadeUp .8s var(--ease-out) 1.6s both}
+.is-in .cta .ico{animation:nudge 1.6s ease-in-out 2.6s infinite}
+@keyframes nudge{50%{transform:translateX(1.4cqw)}}
+
+/* ========== SLIDE 2 · Horas ========== */
+.s2 .bg{background-image:url(assets/img/bg1.jpg)}
+.s2 .num-row{display:flex;align-items:flex-end;gap:2.5cqw;margin:2cqw 0 3cqw;position:relative}
+.s2 .glow{position:absolute;width:90cqw;left:-20cqw;top:-18cqw;pointer-events:none;opacity:.9}
+.s2 .mega{font-size:35cqw;color:var(--navy-900);position:relative}
+.s2 .unit{font-size:9cqw;font-weight:800;padding-bottom:4cqw;color:var(--blue-600);position:relative}
+.is-in .s2-num{animation:focus 1.1s var(--ease-out) .25s both}
+@keyframes focus{from{opacity:0;filter:blur(14px);transform:scale(.86)}}
+.pitches{display:grid;grid-template-columns:repeat(10,1fr);gap:1.6cqw;margin-top:auto}
+.pitch{aspect-ratio:1.5;border:.32cqw solid var(--blue-600);border-radius:.8cqw;position:relative;background:var(--white)}
+.pitch::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:.32cqw solid var(--blue-600);translate:-50% 0}
+.pitch::after{content:"";position:absolute;left:50%;top:50%;width:32%;aspect-ratio:1;border:.32cqw solid var(--blue-600);border-radius:50%;translate:-50% -50%}
+.is-in .pitch{animation:pop .45s var(--ease-out) both;animation-delay:calc(1700ms + var(--i) * 14ms)}
+@keyframes pop{from{opacity:0;transform:scale(.3)}}
+.s2 .foot{margin-top:4cqw}
+
+/* ========== SLIDE 3 · Aulas e ao vivo ========== */
+.s3 .bg{background:var(--gradient-navy)}
+.s3 .bg::after{content:"";position:absolute;inset:0;background:url(assets/img/ellipse-4.png) 120% 30%/110% no-repeat;opacity:.8}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:4cqw;margin-top:2cqw}
+.duo .cell{padding:6cqw 5cqw;border-radius:5cqw;background:rgba(255,255,255,.08)}
+.duo .cell.live{background:rgba(38,110,242,.22)}
+.duo .mega{font-size:24cqw;display:block}
+.duo .lbl{display:flex;align-items:center;gap:2cqw;margin-top:2.5cqw;font-size:3.9cqw;line-height:1.3;color:var(--blue-100);font-weight:500}
+.livebadge{display:inline-flex;align-items:center;gap:1.6cqw;padding:1cqw 2.6cqw;border-radius:999px;background:var(--blue-600);font-size:3cqw;font-weight:700;color:var(--white)}
+.livebadge i{width:1.8cqw;height:1.8cqw;border-radius:50%;background:var(--white)}
+.is-in .livebadge i{animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{50%{opacity:.25;transform:scale(.7)}}
+.is-in .duo .cell{animation:fadeUp .8s var(--ease-out) both}
+.is-in .duo .cell.live{animation-delay:.35s}
+.ticks{display:grid;grid-template-columns:repeat(22,1fr);gap:1cqw;margin:8cqw 0 5cqw}
+.tick{height:5.6cqw;border-radius:9px;background:rgba(255,255,255,.22)}
+.tick.on{background:var(--blue-600)}
+.is-in .tick{animation:tickIn .35s var(--ease-out) both;animation-delay:calc(900ms + var(--i) * 12ms)}
+@keyframes tickIn{from{opacity:0;transform:scaleY(.1)}}
+.s3 .h{margin-top:auto}
+
+/* ========== SLIDE 4 · Top 3 temas (pódio) ========== */
+.s4 .bg{background:linear-gradient(180deg,var(--white) 0%,var(--blue-50) 100%)}
+.podium{margin-top:auto;display:grid;grid-template-columns:1fr 1.12fr 1fr;align-items:end;gap:2.6cqw}
+.pod{display:flex;flex-direction:column;align-items:center;text-align:center}
+.pod .ico{width:13cqw;height:13cqw;color:var(--blue-600);margin-bottom:2.6cqw}
+.pod .tema{font-size:4.1cqw;font-weight:800;line-height:1.15;color:var(--navy-900);min-height:9.6cqw;display:flex;align-items:flex-end}
+.pod .qtd{font-size:3.3cqw;color:var(--slate-600);margin:1cqw 0 3cqw}
+.block{width:100%;border-radius:4cqw 4cqw 0 0;background:var(--gradient-navy);display:flex;justify-content:center;padding-top:4cqw;transform-origin:bottom}
+.block b{font-size:15cqw;font-weight:900;line-height:1;color:var(--white)}
+.pod.p1 .block{height:78cqw;background:var(--gradient-blue)}
+.pod.p2 .block{height:56cqw}
+.pod.p3 .block{height:38cqw}
+.podium-base{height:2cqw;background:var(--navy-950);border-radius:2cqw;margin:0 -2cqw}
+.is-in .block{animation:grow .9s var(--ease-out) both}
+.is-in .p3 .block{animation-delay:.3s}.is-in .p2 .block{animation-delay:.6s}.is-in .p1 .block{animation-delay:.9s}
+@keyframes grow{from{transform:scaleY(0)}}
+.is-in .block b{animation:fadeUp .6s var(--ease-out) both}
+.is-in .p3 .block b{animation-delay:.9s}.is-in .p2 .block b{animation-delay:1.2s}.is-in .p1 .block b{animation-delay:1.5s}
+.is-in .pod .ico,.is-in .pod .tema,.is-in .pod .qtd{animation:drop .7s var(--ease-out) both}
+.is-in .p3 :is(.ico,.tema,.qtd){animation-delay:1s}.is-in .p2 :is(.ico,.tema,.qtd){animation-delay:1.3s}.is-in .p1 :is(.ico,.tema,.qtd){animation-delay:1.6s}
+@keyframes drop{from{opacity:0;transform:translateY(-6cqw)}}
+
+/* ========== SLIDE 5 · Aula favorita (capa) ========== */
+.s5 .bg{background-image:url(assets/img/bg4.jpg)}
+.cover-wrap{perspective:240cqw;margin:7cqw 0 8cqw}
+.cover{
+  position:relative;aspect-ratio:4/5;border-radius:6cqw;overflow:hidden;padding:7cqw;display:flex;flex-direction:column;
+  background:var(--gradient-navy);box-shadow:0 6cqw 14cqw rgba(0,0,0,.45);
+}
+.cover::before{content:"";position:absolute;inset:0;background:url(assets/img/bg3.jpg) 70% 50%/cover;opacity:.55;mix-blend-mode:screen}
+.cover>*{position:relative}
+.cover .logo{width:34cqw}
+.cover .tag{margin-top:auto;font-size:3.2cqw;font-weight:600;color:var(--blue-100)}
+.cover h3{font-size:8.6cqw;font-weight:900;line-height:1.02;letter-spacing:-.03em;margin:2cqw 0 5cqw;text-wrap:balance}
+.cover h3 em{font-style:italic;color:var(--blue-100)}
+.prof{display:flex;align-items:center;gap:3cqw}
+.prof .av{width:11cqw;height:11cqw;border-radius:50%;background:var(--white);color:var(--navy-900);display:grid;place-items:center;font-weight:800;font-size:4cqw}
+.prof b{display:block;font-size:3.8cqw}
+.prof small{display:block;font-size:3cqw;color:var(--blue-100)}
+.play{position:absolute;right:7cqw;top:7cqw;width:13cqw;height:13cqw;border-radius:50%;background:var(--white);display:grid;place-items:center}
+.play svg{width:4.4cqw;color:var(--blue-600);margin-left:.6cqw}
+.shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+.is-in .cover{animation:flip 1.3s var(--ease-out) .3s both}
+@keyframes flip{from{transform:rotateY(-70deg) translateX(-30cqw) translateZ(-40cqw);opacity:0}}
+.is-in .shine{animation:shine 1.2s ease-in-out 1.5s both}
+@keyframes shine{to{transform:translateX(120%)}}
+.rewatch{display:inline-flex;align-items:baseline;gap:2cqw}
+
+/* ========== SLIDE 6 · Momento marcante (barras por mês) ========== */
+.s6 .bg{background:var(--white)}
+.chart{margin-top:auto;display:grid;grid-template-columns:repeat(11,1fr);gap:1.6cqw;align-items:end;height:96cqw;position:relative}
+.col{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.bar{width:100%;border-radius:1.8cqw 1.8cqw .6cqw .6cqw;background:var(--slate-200);height:calc(var(--v) * 1%);transform-origin:bottom}
+.mon{font-size:3cqw;color:var(--slate-600);margin-top:2cqw;font-weight:500}
+.col.peak .mon{color:var(--blue-700);font-weight:800}
+.is-in .bar{animation:grow .8s var(--ease-out) both;animation-delay:calc(300ms + var(--i) * 70ms)}
+.is-in .col.peak .bar{animation:grow .8s var(--ease-out) both,ignite .7s ease 1.5s forwards;animation-delay:calc(300ms + var(--i) * 70ms),1.5s}
+@keyframes ignite{to{background:var(--blue-600);box-shadow:0 2cqw 4cqw rgba(9,28,74,.18)}}
+.peak-label{position:absolute;bottom:calc(var(--v) * 1% + 9cqw);left:calc(var(--x) * 1%);translate:-50% 0;
+  background:var(--navy-900);color:var(--white);padding:1.8cqw 3.4cqw;border-radius:999px;font-size:3.4cqw;font-weight:700;white-space:nowrap}
+.peak-label::after{content:"";position:absolute;left:50%;bottom:-1.6cqw;translate:-50% 0;border:1.8cqw solid transparent;border-top-color:var(--navy-900);border-bottom:0}
+.is-in .peak-label{animation:fadeUp .6s var(--ease-out) 1.9s both}
+.s6 .p{margin-top:3cqw}
+
+/* ========== SLIDE 7 · Curiosidade (horário) ========== */
+.s7 .bg.day{background-image:url(assets/img/bg2.jpg)}
+.s7 .bg.night{background:radial-gradient(120% 70% at 80% 0%,#1a2a6c 0%,var(--navy-950) 60%)}
+.is-in.s7 .bg.night{animation:dusk 2.4s var(--ease-in-out) .4s both}
+@keyframes dusk{from{opacity:0}}
+.stars{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.stars i{position:absolute;width:.7cqw;height:.7cqw;border-radius:50%;background:var(--white);left:calc(var(--x)*1%);top:calc(var(--y)*1%)}
+.is-in .stars i{animation:twinkle 3s ease-in-out infinite;animation-delay:calc(2200ms + var(--i) * 170ms);opacity:0}
+@keyframes twinkle{0%{opacity:0}40%{opacity:.9}100%{opacity:.25}}
+.clock{font-size:42cqw;font-weight:900;letter-spacing:-.05em;line-height:1;margin:5cqw 0 1cqw}
+.clock span{color:var(--blue-100)}
+.hours{display:grid;grid-template-columns:repeat(24,1fr);gap:.8cqw;align-items:end;height:26cqw;margin-top:auto}
+.hours i{display:block;border-radius:1cqw 1cqw 0 0;background:rgba(255,255,255,.22);height:calc(var(--v)*1%);transform-origin:bottom}
+.hours i.pk{background:var(--blue-600)}
+.is-in .hours i{animation:grow .6s var(--ease-out) both;animation-delay:calc(1800ms + var(--i) * 25ms)}
+.axis{display:flex;justify-content:space-between;font-size:2.8cqw;color:var(--blue-100);margin:1.6cqw 0 5cqw}
+.owl{display:inline-block;padding:.4cqw 2.6cqw;border-radius:999px;background:var(--blue-600);color:var(--white)}
+
+/* ========== SLIDE 8 · Comparação (10x10 colegas) ========== */
+.s8 .bg{background:var(--gradient-blue)}
+.s8 .bg::after{content:"";position:absolute;inset:0;background:url(assets/img/bg2.jpg) center/cover;mix-blend-mode:soft-light;opacity:.6}
+.top-pct{font-size:30cqw;font-weight:900;letter-spacing:-.05em;line-height:.95;margin-bottom:3cqw}
+.top-pct small{font-size:.32em;letter-spacing:-.02em;font-weight:800;margin-right:2cqw;vertical-align:.9em}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:2.8cqw;margin:12cqw 1cqw 5cqw;position:relative}
+.dot{aspect-ratio:1;border-radius:50%;background:var(--white)}
+.is-in .dot{animation:pop .4s var(--ease-out) both,dim .6s ease forwards;animation-delay:calc(300ms + var(--i) * 9ms),2.1s}
+.is-in .dot.lead{animation:pop .4s var(--ease-out) both,lift .6s var(--ease-out) forwards;animation-delay:calc(300ms + var(--i) * 9ms),2.1s}
+@keyframes dim{to{opacity:.22;transform:scale(.7)}}
+@keyframes lift{to{transform:scale(1.15)}}
+.dot.you{background:var(--navy-900);outline:.8cqw solid var(--white);outline-offset:0}
+.is-in .dot.you{animation:pop .4s var(--ease-out) both,you .6s var(--ease-out) forwards;animation-delay:calc(300ms + var(--i) * 9ms),2.1s}
+@keyframes you{to{transform:scale(1.35);outline-offset:.9cqw}}
+.you-tag{position:absolute;font-size:3cqw;font-weight:700;background:var(--navy-900);padding:1cqw 2.6cqw;border-radius:999px;white-space:nowrap}
+.is-in .you-tag{animation:fadeUp .6s var(--ease-out) 2.5s both}
+.s8 .h strong{color:var(--white);text-decoration:underline;text-decoration-thickness:.6cqw;text-underline-offset:1.4cqw;text-decoration-color:rgba(255,255,255,.45)}
+.s8 .p{color:var(--blue-50)}
+
+/* ========== SLIDE 9 · Certificados (pilha de cartas) ========== */
+.s9 .bg{background:linear-gradient(180deg,var(--blue-50) 0%,var(--white) 60%)}
+.deck{position:relative;height:calc(var(--n) * 12.5cqw + 26cqw);margin:auto 0 5cqw}
+.slot{position:absolute;left:0;right:0;top:calc(var(--i) * 12.5cqw)}
+.cert{
+  height:38cqw;border-radius:4.5cqw;padding:4cqw 5cqw;
+  background:var(--white);box-shadow:0 -1cqw 4cqw rgba(9,28,74,.10);display:grid;grid-template-columns:auto 1fr;column-gap:3.6cqw;align-content:start;
+  transform:rotate(var(--r));
+}
+.cert .ico{width:9cqw;height:9cqw;color:var(--blue-600);grid-row:span 2}
+.cert .t{font-size:4.4cqw;font-weight:800;line-height:1.1;color:var(--navy-900);align-self:center}
+.cert .m{font-size:2.9cqw;color:var(--slate-600);margin-top:.6cqw}
+.cert.last{background:var(--gradient-navy);box-shadow:0 -1cqw 6cqw rgba(9,28,74,.25)}
+.cert.last .t{color:var(--white)}.cert.last .m{color:var(--blue-100)}.cert.last .ico{color:var(--blue-100)}
+.cert .sign{grid-column:1/-1;margin-top:5cqw;display:flex;justify-content:space-between;align-items:end;font-size:2.8cqw;color:var(--blue-100)}
+.cert .sign img{width:26cqw}
+/* 1) cada carta chega voando e cai na pilha; 2) a pilha se abre em cascata */
+.is-in .cert{animation:deal .6s var(--ease-out) backwards;animation-delay:calc(300ms + var(--i) * 240ms)}
+.is-in .slot{animation:spread .9s var(--ease-out) calc(1700ms + var(--i) * 40ms) backwards}
+@keyframes deal{from{transform:translateY(140cqw) rotate(12deg)}}
+@keyframes spread{from{transform:translateY(calc((var(--n) - 1 - var(--i)) * 12.5cqw))}}
+.cnt{color:var(--blue-600)}
+
+/* ========== SLIDE 10 · Persona (roleta) ========== */
+.s10 .bg{background-image:url(assets/img/bg3.jpg);background-position:30% 50%}
+.s10 .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,21,47,.2),rgba(6,21,47,.75))}
+.persona-ico{width:26cqw;height:26cqw;margin:5cqw 0 3cqw;color:var(--white);position:relative}
+.persona-ico::before{content:"";position:absolute;inset:-25%;background:url(assets/img/ellipse-4.png) center/contain no-repeat;z-index:-1;opacity:.9}
+.persona-ico .ico{width:100%;height:100%}
+.is-in .persona-ico{animation:focus 1s var(--ease-out) 2.9s both}
+.reel{height:21cqw;overflow:hidden;margin-top:3cqw;-webkit-mask:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.reel ul{list-style:none}
+.reel li{height:21cqw;display:flex;align-items:center;font-size:9cqw;line-height:1.04;font-weight:900;letter-spacing:-.03em;text-wrap:balance}
+.reel li:last-child{color:var(--blue-100)}
+.reel ul{transform:translateY(calc(var(--n) * -21cqw))}
+.is-in .reel ul{animation:spin 2.6s cubic-bezier(.2,.7,.1,1) .7s both}
+@keyframes spin{from{transform:none;filter:blur(1px)}to{filter:none}}
+.traits{display:flex;flex-wrap:wrap;gap:2cqw;margin-top:5cqw}
+.traits span{padding:1.8cqw 3.6cqw;border-radius:999px;background:rgba(255,255,255,.12);font-size:3.4cqw;font-weight:600}
+.is-in .traits span{animation:fadeUp .6s var(--ease-out) both;animation-delay:calc(3500ms + var(--i) * 140ms)}
+.s10 .p{margin-top:4cqw}
+
+/* ========== SLIDE 11 · Card resumo + próximo passo ========== */
+.s11 .bg{background:var(--gradient-navy)}
+.s11 .bg::after{content:"";position:absolute;inset:0;background:url(assets/img/bg4.jpg) center/cover;opacity:.5;mix-blend-mode:screen}
+.s11{padding-top:25cqw}
+.share{
+  position:relative;aspect-ratio:1;border-radius:6cqw;background:var(--white);color:var(--navy-900);padding:6.5cqw;overflow:hidden;
+  display:flex;flex-direction:column;box-shadow:0 5cqw 14cqw rgba(0,0,0,.45);
+}
+.share .wm{position:absolute;right:-14cqw;bottom:-12cqw;width:62cqw;opacity:.08}
+.share .row1{display:flex;justify-content:space-between;align-items:center}
+.share .row1 img{width:32cqw}
+.share .row1 span{font-size:2.8cqw;font-weight:700;color:var(--blue-700)}
+.share .nm{margin-top:auto;font-size:7.6cqw;font-weight:900;letter-spacing:-.03em;line-height:1.05}
+.share .ps{display:inline-block;margin-top:2cqw;padding:1.2cqw 3.2cqw;border-radius:999px;background:var(--blue-600);color:var(--white);font-size:3.3cqw;font-weight:700}
+.stats{display:grid;grid-template-columns:.9fr 1.35fr .9fr;gap:2cqw;margin-top:5cqw;padding-top:4cqw;border-top:1px solid var(--slate-200)}
+.stats b{display:block;font-size:6cqw;font-weight:900;line-height:1.05;letter-spacing:-.02em}
+.stats b.sm{font-size:4.2cqw;line-height:1.4}
+.stats small{display:block;font-size:2.7cqw;color:var(--slate-600);margin-top:.6cqw;line-height:1.3}
+.is-in .share{animation:assemble 1s var(--ease-out) .2s both}
+@keyframes assemble{from{opacity:0;transform:translateY(10cqw) rotate(-4deg) scale(.9);filter:blur(10px)}}
+.is-in .share .stagger{animation:fadeUp .6s var(--ease-out) both;animation-delay:calc(700ms + var(--d) * 1ms)}
+.s11 .h{margin-top:7cqw;font-size:7cqw}
+.btns{display:grid;gap:3cqw;margin-top:auto;position:relative;z-index:12}
+.btn{display:flex;align-items:center;justify-content:center;gap:2.6cqw;padding:4.2cqw;border-radius:999px;font-size:4.2cqw;font-weight:700;transition:transform .15s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn .ico{width:5cqw;height:5cqw}
+.btn.primary{background:var(--blue-600);color:var(--white)}
+.btn.primary:hover{background:var(--blue-700)}
+.btn.ghost{background:rgba(255,255,255,.12);color:var(--white)}
+.btn.ghost:hover{background:rgba(255,255,255,.2)}
+.is-in .btns .btn{animation:fadeUp .6s var(--ease-out) both}
+.is-in .btns .btn:nth-child(1){animation-delay:1.5s}.is-in .btns .btn:nth-child(2){animation-delay:1.65s}
+.replay{font-size:3.3cqw;color:var(--blue-100);text-align:center;margin-top:3.4cqw;text-decoration:underline;text-underline-offset:.6cqw;position:relative;z-index:12;align-self:center}
+.is-in .replay{animation:fadeUp .6s var(--ease-out) 1.9s both}
+.toast{position:absolute;left:8cqw;right:8cqw;bottom:8cqw;z-index:30;background:var(--white);color:var(--navy-900);font-size:3.5cqw;font-weight:500;padding:3.6cqw 4.6cqw;border-radius:4cqw;box-shadow:0 3cqw 10cqw rgba(0,0,0,.35);opacity:0;transform:translateY(4cqw);transition:opacity .3s,transform .4s var(--ease-out);pointer-events:none}
+.toast.show{opacity:1;transform:none}
+
+/* Pausado (segurar o dedo na tela): congela barra e animações */
+.phone.paused *{animation-play-state:paused!important}
+
+/* ---------- Movimento reduzido: sem deslocamentos, só opacidade ---------- */
+@media (prefers-reduced-motion:reduce){
+  .is-in *,.is-in.slide .bg{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important}
+  .slide,.slide.active{transform:none;transition:opacity .3s ease,visibility 0s}
+  .is-in .fade,.is-in .ln>span{animation:fadeOnly .4s ease both!important}
+  @keyframes fadeOnly{from{opacity:0}}
+  .seg.run i{animation-duration:var(--dur,7000ms)!important}
+}
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+
+<div class="stage">
+  <button class="side-btn prev" id="prevBtn" aria-label="Slide anterior"><span class="ico" style="--i:url(assets/icons/seta-direita.png)"></span></button>
+
+  <main class="phone" id="phone" data-tone="dark" aria-roledescription="stories" aria-label="Retrospectiva 2026 PipeLovers">
+
+    <!-- Topo fixo: barras de progresso + identificação -->
+    <div class="top">
+      <div class="bars" id="bars"></div>
+      <div class="who">
+        <div class="avatar"><img src="assets/img/pipelovers-symbol-navy.png" alt="" id="avatarImg"></div>
+        <div><b>PipeLovers</b><small>Retrospectiva 2026</small></div>
+        <button class="pause" id="pauseBtn" aria-label="Pausar">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="pauseIcon"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="tap l" data-nav="-1" aria-hidden="true"></div>
+    <div class="tap r" data-nav="1" aria-hidden="true"></div>
+
+    <!-- ===================== SLIDE 1 · ABERTURA ===================== -->
+    <section class="slide s1 active is-in" data-dur="0" data-tone="dark" aria-label="Abertura">
+      <div class="bg"></div>
+      <div class="heart-wrap" aria-hidden="true"><img class="heart" src="assets/img/pipelovers-symbol-outline.png" alt=""></div>
+      <div class="year" aria-hidden="true">2026</div>
+      <h1 class="h">
+        <span class="ln"><span style="--d:500"><span data-k="primeiroNome">Mariana</span>, 2026 foi</span></span>
+        <span class="ln"><span style="--d:620">um ano e tanto</span></span>
+        <span class="ln"><span style="--d:740">em <strong>vendas</strong>.</span></span>
+      </h1>
+      <p class="p fade" style="--d:1100">Bora ver o seu?</p>
+      <button class="cta" id="startBtn">Começar <span class="ico" style="--i:url(assets/icons/seta-direita.png)"></span></button>
+    </section>
+
+    <!-- ===================== SLIDE 2 · HORAS ===================== -->
+    <section class="slide s2 light" data-dur="8000" data-tone="light" aria-label="Horas de estudo">
+      <div class="bg"></div>
+      <h2 class="h"><span class="ln"><span>Você investiu</span></span></h2>
+      <div class="num-row">
+        <img class="glow" src="assets/img/ellipse-4.png" alt="">
+        <span class="mega s2-num" data-count="horas">142</span><span class="unit fade" style="--d:900">horas</span>
+      </div>
+      <p class="p fade" style="--d:1100">no seu <strong>desenvolvimento em vendas</strong> este ano.</p>
+      <div class="pitches" id="pitches" aria-hidden="true"></div>
+      <p class="p foot fade" style="--d:2600">Dá pra assistir <strong><span data-k="jogos">71</span> jogos de futebol</strong> inteiros. Com prorrogação.</p>
+    </section>
+
+    <!-- ===================== SLIDE 3 · AULAS E AO VIVO ===================== -->
+    <section class="slide s3" data-dur="7500" data-tone="dark" aria-label="Aulas concluídas">
+      <div class="bg"></div>
+      <div class="duo">
+        <div class="cell">
+          <span class="mega" data-count="aulas">86</span>
+          <span class="lbl">aulas concluídas</span>
+        </div>
+        <div class="cell live">
+          <span class="mega" data-count="aoVivo" data-delay="350">34</span>
+          <span class="lbl"><span class="livebadge"><i></i>AO VIVO</span></span>
+        </div>
+      </div>
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+      <h2 class="h">
+        <span class="ln"><span style="--d:1800"><strong><span data-k="aoVivo">34</span> delas ao vivo,</strong></span></span>
+        <span class="ln"><span style="--d:1920">com a turma junto.</span></span>
+      </h2>
+      <p class="p fade" style="--d:2300">Aula gravada ensina. <strong>Ao vivo, você treina.</strong></p>
+    </section>
+
+    <!-- ===================== SLIDE 4 · TOP 3 TEMAS ===================== -->
+    <section class="slide s4 light" data-dur="7500" data-tone="light" aria-label="Top 3 temas">
+      <div class="bg"></div>
+      <h2 class="h">
+        <span class="ln"><span>Os temas que você</span></span>
+        <span class="ln"><span style="--d:120"><strong>mais estudou</strong></span></span>
+      </h2>
+      <div class="podium" id="podium"></div>
+      <div class="podium-base"></div>
+    </section>
+
+    <!-- ===================== SLIDE 5 · AULA FAVORITA ===================== -->
+    <section class="slide s5" data-dur="8000" data-tone="dark" aria-label="Aula favorita">
+      <div class="bg"></div>
+      <h2 class="h"><span class="ln"><span>A aula que mais</span></span><span class="ln"><span style="--d:120">marcou seu ano</span></span></h2>
+      <div class="cover-wrap">
+        <article class="cover">
+          <img class="logo" src="assets/img/pipelovers-logo-white.png" alt="PipeLovers">
+          <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z"/></svg></span>
+          <span class="tag" data-k="aulaTag">Pré-vendas · Aula 212</span>
+          <h3 data-html="aulaTitulo">Cold call que <em>não parece</em> cold call</h3>
+          <div class="prof">
+            <span class="av" data-k="profIniciais">RM</span>
+            <div><b data-k="professor">Rafael Monteiro</b><small data-k="profCargo">Head de Pré-vendas</small></div>
+          </div>
+          <span class="shine" aria-hidden="true"></span>
+        </article>
+      </div>
+      <p class="p fade" style="--d:1900">Você reviu essa aula <strong><span data-k="revistas">4</span> vezes</strong>. Tem coisa que a gente não esquece.</p>
+    </section>
+
+    <!-- ===================== SLIDE 6 · MOMENTO MARCANTE ===================== -->
+    <section class="slide s6 light" data-dur="7500" data-tone="light" aria-label="Mês de maior consumo">
+      <div class="bg"></div>
+      <h2 class="h">
+        <span class="ln"><span>Em <strong data-k="mesPico">outubro</strong> você</span></span>
+        <span class="ln"><span style="--d:120">estava on fire</span></span>
+      </h2>
+      <p class="p fade" style="--d:300"><strong><span data-k="aulasPico">19</span> aulas em 30 dias.</strong> Seu recorde do ano.</p>
+      <div class="chart" id="chart" aria-hidden="true"></div>
+    </section>
+
+    <!-- ===================== SLIDE 7 · CURIOSIDADE ===================== -->
+    <section class="slide s7" data-dur="8000" data-tone="dark" aria-label="Horário favorito">
+      <div class="bg day"></div>
+      <div class="bg night"></div>
+      <div class="stars" id="stars" aria-hidden="true"></div>
+      <h2 class="h"><span class="ln"><span>Seu horário favorito</span></span><span class="ln"><span style="--d:120">de estudo</span></span></h2>
+      <div class="clock" aria-live="off"><b id="clockNum">22</b><span>h</span></div>
+      <div class="hours" id="hours" aria-hidden="true"></div>
+      <div class="axis" aria-hidden="true"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div>
+      <p class="p fade" style="--d:2600">Coruja ou madrugador? Os números não mentem: <span class="owl">coruja</span></p>
+    </section>
+
+    <!-- ===================== SLIDE 8 · COMPARAÇÃO ===================== -->
+    <section class="slide s8" data-dur="7500" data-tone="dark" aria-label="Comparação com a empresa">
+      <div class="bg"></div>
+      <div class="top-pct fade"><small>top</small><span data-count="percentil">8</span>%</div>
+      <h2 class="h">
+        <span class="ln"><span style="--d:200">Dos alunos mais ativos</span></span>
+        <span class="ln"><span style="--d:320">da <strong data-k="empresa">Atlas Tech</strong>.</span></span>
+      </h2>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <p class="p fade" style="--d:2700">Cada ponto é um colega. <strong>Você está entre os que mais aparecem.</strong></p>
+    </section>
+
+    <!-- ===================== SLIDE 9 · CERTIFICADOS ===================== -->
+    <section class="slide s9 light" data-dur="7500" data-tone="light" aria-label="Certificados">
+      <div class="bg"></div>
+      <h2 class="h">
+        <span class="ln"><span><strong><span class="cnt" id="certCount">5</span> certificados</strong></span></span>
+        <span class="ln"><span style="--d:120">conquistados em 2026</span></span>
+      </h2>
+      <div class="deck" id="deck" aria-hidden="true"></div>
+      <p class="p fade" style="--d:2600">Cada um é prova de que <strong>você foi até o fim.</strong></p>
+    </section>
+
+    <!-- ===================== SLIDE 10 · PERSONA ===================== -->
+    <section class="slide s10" data-dur="9000" data-tone="dark" aria-label="Persona do ano">
+      <div class="bg"></div>
+      <h2 class="h"><span class="ln"><span>Seu perfil de vendedor</span></span><span class="ln"><span style="--d:120">em 2026 é…</span></span></h2>
+      <div class="reel"><ul id="reel"></ul></div>
+      <div class="persona-ico"><span class="ico" id="personaIco" style="--i:url(assets/icons/megafone.png)"></span></div>
+      <p class="p fade" style="--d:3300" data-html="personaDesc"></p>
+      <div class="traits" id="traits"></div>
+    </section>
+
+    <!-- ===================== SLIDE 11 · CARD RESUMO ===================== -->
+    <section class="slide s11" data-dur="0" data-tone="dark" aria-label="Resumo e próximo passo">
+      <div class="bg"></div>
+      <article class="share" id="shareCard" aria-label="Card para compartilhar">
+        <img class="wm" src="assets/img/pipelovers-symbol-navy.png" alt="">
+        <div class="row1 stagger" style="--d:0"><img src="assets/img/pipelovers-logo-navy.png" alt="PipeLovers"><span>Retrospectiva 2026</span></div>
+        <div class="nm stagger" style="--d:120" data-k="nome">Mariana Costa</div>
+        <div class="stagger" style="--d:220"><span class="ps" data-k="persona">Prospector Incansável</span></div>
+        <div class="stats">
+          <div class="stagger" style="--d:340"><b><span data-k="horas">142</span>h</b><small>de estudo</small></div>
+          <div class="stagger" style="--d:440"><b class="sm" data-k="topTema">Prospecção</b><small>tema nº 1</small></div>
+          <div class="stagger" style="--d:540"><b data-k="certificados">5</b><small>certificados</small></div>
+        </div>
+      </article>
+      <h2 class="h"><span class="ln"><span style="--d:1100">2027 começa agora.</span></span><span class="ln"><span style="--d:1220"><strong>Bora bater meta?</strong></span></span></h2>
+      <div class="btns">
+        <button class="btn primary" id="shareBtn"><span class="ico" style="--i:url(assets/icons/linkedin.png)"></span>Compartilhar no LinkedIn</button>
+        <button class="btn ghost" id="planBtn">Ver meu plano para 2027 <span class="ico" style="--i:url(assets/icons/seta-direita.png)"></span></button>
+      </div>
+      <button class="replay" id="replayBtn">Rever minha retrospectiva</button>
+    </section>
+
+    <div class="toast" id="toast" role="status"></div>
+  </main>
+
+  <button class="side-btn next" id="nextBtn" aria-label="Próximo slide"><span class="ico" style="--i:url(assets/icons/seta-direita.png)"></span></button>
+</div>
+<p class="hint">Toque nas laterais ou use ← →. Segure para pausar.</p>
+
+<script>
+/* =========================================================================
+   DATA · dados do aluno (fictícios). Troque aqui para testar outro aluno.
+   Na versão real, isso viria da base (consumos, progresso e certificados).
+   ========================================================================= */
+const DATA = {
+  nome: "Mariana Costa",
+  primeiroNome: "Mariana",
+  horas: 142,                    // horas ao vivo + gravadas
+  aulas: 86,                     // aulas concluídas
+  aoVivo: 34,                    // quantas dessas foram ao vivo
+  temas: [                       // top 3, em ordem
+    { nome: "Prospecção",   aulas: 31, icone: "megafone" },
+    { nome: "Negociação",   aulas: 22, icone: "icon-handshake" },
+    { nome: "IA em vendas", aulas: 15, icone: "icon-asset-3" },
+  ],
+  aulaTag: "Pré-vendas · Aula 212",
+  aulaTitulo: "Cold call que <em>não parece</em> cold call",
+  professor: "Rafael Monteiro",
+  profIniciais: "RM",
+  profCargo: "Head de Pré-vendas",
+  revistas: 4,
+  aulasPorMes: [4, 6, 8, 5, 7, 9, 6, 11, 8, 19, 3],   // jan → nov
+  horarioFavorito: 22,
+  estudoPorHora: [0,0,0,0,0,0,1,3,5,4,3,2,4,3,2,2,3,4,5,6,8,10,14,7], // 0h → 23h
+  percentil: 8,                  // top X% (só mostrar se ≤ 50)
+  empresa: "Atlas Tech",
+  certificados: [
+    "Prospecção Outbound",
+    "Negociação Avançada",
+    "Discovery que Converte",
+    "IA Aplicada a Vendas",
+    "Gestão de Pipeline",
+  ],
+  persona: "Prospector Incansável",
+  personaIcone: "megafone",
+  personaDesc: "Ligação fria não te assusta. Você estudou prospecção <strong>quase toda semana</strong> e sua agenda nunca fica vazia.",
+  personaTraits: ["31 aulas de prospecção", "Ativa em 42 de 47 semanas", "Top 8% da empresa"],
+  // Nomes que passam na roleta antes de parar na persona do aluno
+  outrasPersonas: ["Closer Estrategista", "Vendedor Biônico", "Maratonista", "Constante", "Fiel do Ao Vivo"],
+};
+
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov"];
+const $ = s => document.querySelector(s);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Preenche textos simples ---------- */
+const derived = { jogos: Math.round(DATA.horas / 2), certificados: DATA.certificados.length,
+  topTema: DATA.temas[0].nome, mesPico: "", aulasPico: Math.max(...DATA.aulasPorMes) };
+const picoIdx = DATA.aulasPorMes.indexOf(derived.aulasPico);
+derived.mesPico = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro"][picoIdx];
+const val = k => (k in derived ? derived[k] : DATA[k]);
+document.querySelectorAll("[data-k]").forEach(el => el.textContent = val(el.dataset.k));
+document.querySelectorAll("[data-html]").forEach(el => el.innerHTML = val(el.dataset.html));
+document.querySelectorAll("[data-count]").forEach(el => el.textContent = val(el.dataset.count));
+$("#clockNum").textContent = DATA.horarioFavorito;
+$("#certCount").textContent = derived.certificados;
+
+/* ---------- Monta os grafismos de cada slide ---------- */
+// Slide 2: um mini campo de futebol para cada jogo
+$("#pitches").innerHTML = Array.from({length: derived.jogos}, (_, i) => `<i class="pitch" style="--i:${i}"></i>`).join("");
+// Slide 3: um traço por aula; os ao vivo acendem em azul (espalhados pelo ano)
+$("#ticks").innerHTML = Array.from({length: DATA.aulas}, (_, i) => {
+  const on = Math.floor((i + 1) * DATA.aoVivo / DATA.aulas) > Math.floor(i * DATA.aoVivo / DATA.aulas);
+  return `<i class="tick${on ? " on" : ""}" style="--i:${i}"></i>`;
+}).join("");
+// Slide 4: pódio (ordem visual 2º, 1º, 3º)
+$("#podium").innerHTML = [1, 0, 2].map(r => { const t = DATA.temas[r];
+  return `<div class="pod p${r + 1}"><span class="ico" style="--i:url(assets/icons/${t.icone}.png)"></span>
+    <span class="tema">${t.nome}</span><span class="qtd">${t.aulas} aulas</span><div class="block"><b>${r + 1}</b></div></div>`; }).join("");
+// Slide 6: barras por mês, com o pico destacado
+const maxM = derived.aulasPorMes = Math.max(...DATA.aulasPorMes);
+$("#chart").innerHTML = DATA.aulasPorMes.map((v, i) =>
+  `<div class="col${i === picoIdx ? " peak" : ""}"><div class="bar" style="--v:${v / maxM * 82};--i:${i}"></div><span class="mon">${MESES[i]}</span></div>`).join("")
+  + `<span class="peak-label" style="--v:${82 * .86};--x:${(picoIdx + .5) / 11 * 100}">${derived.aulasPico} aulas</span>`;
+// Slide 7: estudo por hora do dia + estrelas
+const maxH = Math.max(...DATA.estudoPorHora);
+$("#hours").innerHTML = DATA.estudoPorHora.map((v, i) =>
+  `<i class="${i === DATA.horarioFavorito ? "pk" : ""}" style="--v:${Math.max(v / maxH * 100, 3)};--i:${i}"></i>`).join("");
+$("#stars").innerHTML = Array.from({length: 18}, (_, i) =>
+  `<i style="--x:${(i * 37 + 11) % 92 + 4};--y:${(i * 53 + 7) % 34 + 3};--i:${i}"></i>`).join("");
+// Slide 8: 100 colegas; os X% do topo acendem, e um deles é você
+const topN = DATA.percentil, youIdx = 3;
+$("#dots").innerHTML = Array.from({length: 100}, (_, i) => {
+  const cls = i === youIdx ? "dot you" : i < topN ? "dot lead" : "dot";
+  return `<i class="${cls}" style="--i:${i}"></i>`;
+}).join("") + `<span class="you-tag" style="left:${youIdx * 10 + 1}%;top:-8.5cqw">você</span>`;
+// Slide 9: certificados empilhados que abrem em leque
+const nC = DATA.certificados.length;
+$("#deck").style.setProperty("--n", nC);
+$("#deck").innerHTML = DATA.certificados.map((t, i) => { const last = i === nC - 1;
+  return `<div class="slot" style="--i:${i}"><div class="cert${last ? " last" : ""}" style="--i:${i};--r:${(i % 2 ? 1 : -1) * 1.2}deg">
+    <span class="ico" style="--i:url(assets/icons/distintivo.png)"></span>
+    <span class="t">${t}</span>${last ? '<span class="m">Certificado PipeLovers · 2026</span>' : ""}
+    ${last ? '<span class="sign"><img src="assets/img/pipelovers-logo-white.png" alt=""><span>Concluído com 100%</span></span>' : ""}</div></div>`; }).join("");
+// Slide 10: roleta de personas que para na do aluno
+const reelItems = [...DATA.outrasPersonas, ...DATA.outrasPersonas, DATA.persona];
+$("#reel").innerHTML = reelItems.map(n => `<li>${n}</li>`).join("");
+$("#reel").style.setProperty("--n", reelItems.length - 1);
+$("#personaIco").style.setProperty("--i", `url(assets/icons/${DATA.personaIcone}.png)`);
+$("#traits").innerHTML = DATA.personaTraits.map((t, i) => `<span style="--i:${i}">${t}</span>`).join("");
+
+/* ---------- Animações feitas em JS (contadores) ---------- */
+function countUp(el, to, delay = 0, dur = 1400) {
+  if (reduce) { el.textContent = to; return; }
+  el.textContent = 0;
+  const t0 = performance.now() + delay;
+  const ease = t => 1 - Math.pow(2, -10 * t);   // ease-out exponencial
+  (function tick(now) {
+    const t = Math.min(Math.max((now - t0) / dur, 0), 1);
+    el.textContent = Math.round(to * ease(t));
+    if (t < 1 && el.isConnected) requestAnimationFrame(tick);
+  })(performance.now());
+}
+function slideScripts(slide) {
+  slide.querySelectorAll("[data-count]").forEach(el => countUp(el, val(el.dataset.count), +(el.dataset.delay || 300)));
+  if (slide.classList.contains("s7")) {            // relógio gira até o horário favorito
+    const el = $("#clockNum"), end = DATA.horarioFavorito; let h = 8;
+    if (reduce) { el.textContent = end; return; }
+    el.textContent = h;
+    const step = () => { if (h < end && slide.classList.contains("active")) { h++; el.textContent = h; setTimeout(step, 60 + (h - 8) * 9); } };
+    setTimeout(step, 500);
+  }
+  if (slide.classList.contains("s9")) {            // contador acompanha as cartas
+    const el = $("#certCount"); el.textContent = 0;
+    for (let i = 1; i <= nC; i++) setTimeout(() => el.textContent = i, reduce ? 0 : 500 + (i - 1) * 260);
+  }
+}
+
+/* ---------- Player de stories ---------- */
+const phone = $("#phone");
+const slides = [...document.querySelectorAll(".slide")];
+$("#bars").innerHTML = slides.map(() => `<span class="seg"><i></i></span>`).join("");
+const segs = [...document.querySelectorAll(".seg")];
+let cur = 0, paused = false;
+
+function go(n) {
+  if (n < 0 || n >= slides.length) return;
+  const s = slides[n];
+  slides.forEach((el, i) => { el.classList.toggle("active", i === n); if (i !== n) el.classList.remove("is-in"); });
+  s.classList.remove("is-in"); void s.offsetWidth; s.classList.add("is-in");   // reinicia as animações
+  segs.forEach((g, i) => { g.classList.remove("run"); g.classList.toggle("done", i < n); });
+  const seg = segs[n], dur = +s.dataset.dur;
+  void seg.offsetWidth;
+  if (dur > 0) { seg.style.setProperty("--dur", dur + "ms"); seg.classList.add("run"); }
+  else if (n > 0) seg.classList.add("done");
+  phone.dataset.tone = s.dataset.tone;
+  $("#avatarImg").src = s.dataset.tone === "light" ? "assets/img/pipelovers-symbol-outline.png" : "assets/img/pipelovers-symbol-navy.png";
+  cur = n; setPaused(false);
+  slideScripts(s);
+}
+segs.forEach((g, i) => g.firstElementChild.addEventListener("animationend", () => { if (i === cur) go(cur + 1); }));
+
+function setPaused(p) {
+  paused = p; phone.classList.toggle("paused", p);
+  $("#pauseBtn").setAttribute("aria-label", p ? "Continuar" : "Pausar");
+  $("#pauseIcon").innerHTML = p ? '<path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z"/>'
+    : '<rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/>';
+}
+
+// Toque curto navega; segurar pausa
+let holdT, held = false;
+document.querySelectorAll(".tap").forEach(z => {
+  z.addEventListener("pointerdown", () => { held = false; holdT = setTimeout(() => { held = true; setPaused(true); }, 220); });
+  z.addEventListener("pointerup", () => { clearTimeout(holdT); if (held) setPaused(false); else go(cur + +z.dataset.nav); });
+  z.addEventListener("pointerleave", () => { clearTimeout(holdT); if (held) setPaused(false); });
+});
+$("#prevBtn").onclick = () => go(cur - 1);
+$("#nextBtn").onclick = () => go(cur + 1);
+$("#pauseBtn").onclick = () => setPaused(!paused);
+$("#startBtn").onclick = () => go(1);
+$("#replayBtn").onclick = () => go(0);
+addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") go(cur + 1);
+  else if (e.key === "ArrowLeft") go(cur - 1);
+  else if (e.key === " " && e.target === document.body) { e.preventDefault(); setPaused(!paused); }
+});
+
+// Botões do slide final (no protótipo, só avisam o que fariam)
+let toastT;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
+$("#shareBtn").onclick = () => toast("Na versão final, abre o LinkedIn com o card já anexado.");
+$("#planBtn").onclick = () => toast("Na versão final, leva para o Meu PDI com a trilha recomendada para 2027.");
+
+// #slide-N no fim do link abre direto no slide N (ex.: #slide-6). Útil para revisar um slide.
+const hashN = +(location.hash.match(/^#slide-(\d+)$/) || [])[1] || 1;
+go(Math.min(Math.max(hashN - 1, 0), slides.length - 1));
+</script>
+</body>
+</html>
